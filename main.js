@@ -59,13 +59,18 @@
 
   /* ---------- 2. 滚动进度条 ---------- */
   var bar = $("#progress-bar");
+  var progressRaf = null;
 
   function onScroll() {
-    var doc = document.documentElement;
-    var max = doc.scrollHeight - window.innerHeight;
-    if (bar) {
-      bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + "%";
-    }
+    if (progressRaf) return;
+    progressRaf = window.requestAnimationFrame(function () {
+      progressRaf = null;
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      if (bar) {
+        bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + "%";
+      }
+    });
   }
 
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -208,9 +213,11 @@
     if (prefersReduced || !("IntersectionObserver" in window)) {
       statNums.forEach(countUp);
     } else {
-      /* 先归零，滚动到可见区域再计数；无 JS 时保留 HTML 里的最终数值 */
+      /* 先归零，滚动到可见区域再计数；无 data-count 的文本保持原样 */
       statNums.forEach(function (el) {
-        el.textContent = "0" + (el.getAttribute("data-suffix") || "");
+        if (el.hasAttribute("data-count")) {
+          el.textContent = "0" + (el.getAttribute("data-suffix") || "");
+        }
       });
       var statObserver = new IntersectionObserver(
         function (entries) {
@@ -325,6 +332,15 @@
       attributeFilter: ["class"],
       subtree: true,
     });
+  }
+
+  /* 字体加载完成与容器尺寸变化后重新量一次，避免指示块宽度算错 */
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(updateIndicator).catch(function () {});
+  }
+
+  if (window.ResizeObserver && subnavLinks) {
+    new ResizeObserver(updateIndicator).observe(subnavLinks);
   }
 
   window.addEventListener("scroll", updateStuck, { passive: true });

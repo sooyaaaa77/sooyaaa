@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="唐小伟的作品集">
   <rect width="64" height="64" rx="12" fill="#111110"/>
   <text x="32" y="43" fill="#ffffff" font-family="Georgia, 'Songti SC', 'SimSun', serif" font-size="30" font-weight="700" text-anchor="middle">唐</text>
-  <circle cx="50" cy="14" r="4" fill="#e8452c"/>
+  <circle cx="50" cy="14" r="4" fill="#cf3a22"/>
 </svg>

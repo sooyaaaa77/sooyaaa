@@ -49,6 +49,7 @@
   --subnav-h: 52px;
   --radius: 4px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   /* 阴影 */
   --shadow-ink: rgba(17, 17, 16, 0.14);
@@ -179,12 +180,13 @@ ol {
   background: var(--accent);
 }
 
-/* 进场动效 */
+/* 进场动效：只做透明度和位移，时长短一点，滚动时不拖节奏 */
 .js [data-reveal] {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+  transform: translateY(14px);
+  transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
   transition-delay: var(--d, 0s);
+  backface-visibility: hidden;
 }
 
 .js [data-reveal].is-in {
@@ -1905,6 +1907,105 @@ section#top {
 
 .subnav.is-stuck {
   box-shadow: 0 8px 20px rgba(17, 17, 16, 0.07);
+}
+
+/* ---------- 18.6 动效节奏（本轮优化） ---------- */
+/* 锚点跳转时给吸顶导航留出空间 */
+html {
+  scroll-padding-top: calc(var(--subnav-h) + 10px);
+}
+
+/* 首屏分层入场：文字先到位，按钮最后；总时长控制在 1 秒内 */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.js .hero__text > .eyebrow,
+.js .hero__text > .hero__lede,
+.js .hero__text > .hero__meta,
+.js .hero__text > .hero__cta {
+  animation: heroFadeUp 0.65s var(--ease-out) both;
+}
+
+.js .hero__text > .eyebrow {
+  animation-delay: 0.04s;
+}
+
+.js .hero__text > .hero__lede {
+  animation-delay: 0.46s;
+}
+
+.js .hero__text > .hero__meta {
+  animation-delay: 0.54s;
+}
+
+.js .hero__text > .hero__cta {
+  animation-delay: 0.62s;
+}
+
+/* 首屏红下划线：等标题第二行落定后再画 */
+.js .hero__line--accent em {
+  animation-delay: 0.62s;
+  animation-duration: 0.55s;
+}
+
+/* 章节标题下划线：进入视口后展开，节奏比正文慢半拍 */
+.js .section-head[data-reveal] .section-title em {
+  transition: background-size 0.75s var(--ease-out) 0.1s;
+}
+
+/* 导航指示块：位移和宽度用同一条缓动，切换时不抖 */
+.subnav__indicator {
+  transition: transform 0.32s var(--ease-out), width 0.32s var(--ease-out),
+    opacity 0.15s linear;
+}
+
+/* 悬停反馈只在真正支持悬停的设备上生效，触屏不保留 hover 状态 */
+@media (hover: none) {
+  .project:hover .project__cover {
+    transform: none;
+    box-shadow: var(--shadow-card);
+  }
+
+  .project:hover .project__title {
+    color: inherit;
+  }
+
+  .project:hover .link-arrow {
+    transform: none;
+  }
+
+  .work__link:hover .work__frame {
+    transform: none;
+    box-shadow: var(--shadow-card);
+  }
+
+  .work__link:hover .work__icon {
+    transform: none;
+  }
+
+  .chips li:hover {
+    transform: none;
+    border-color: var(--line-strong);
+  }
+
+  .pill:hover,
+  .logo:hover,
+  .contact-mail:hover {
+    transform: none;
+  }
+
+  .btn:hover {
+    transform: none;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
 }
 
 /* ---------- 19. 降低动效 ---------- */
